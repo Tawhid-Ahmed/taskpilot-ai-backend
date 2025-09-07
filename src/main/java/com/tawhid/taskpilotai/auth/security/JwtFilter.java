@@ -27,6 +27,11 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal (HttpServletRequest req, HttpServletResponse res, FilterChain chain)
         throws ServletException, IOException{
+        String path = req.getRequestURI();
+        if (path.startsWith("/v3/api-docs") || path.startsWith("/swagger-ui") || path.startsWith("/swagger-ui.html") || path.startsWith("/webjars")) {
+            chain.doFilter(req, res);
+            return;
+        }
         String authorizationHeader = req.getHeader("Authorization");
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
             String token = authorizationHeader.substring(7);
